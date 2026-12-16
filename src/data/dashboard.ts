@@ -3,7 +3,9 @@ import type {
     DashboardSummary,
     EquipmentEvent,
 } from '../types/dashboard'
-import type { Equipment, } from '../types/equipment'
+
+import type { Equipment } from '../types/equipment'
+
 export const dashboardSummary: DashboardSummary = {
     totalEquipment: 24,
     operational: 22,
@@ -20,6 +22,7 @@ export const equipmentList: Equipment[] = [
         model: '1LE1001',
         location: 'Цех №1',
         status: 'operational',
+        attributes: [],
         registeredAt: '2026-12-01',
         lastUpdated: '2 минуты назад',
         digitalTwinId: null,
@@ -32,6 +35,7 @@ export const equipmentList: Equipment[] = [
         model: 'NB 32-160',
         location: 'Цех №2',
         status: 'operational',
+        attributes: [],
         registeredAt: '2026-12-03',
         lastUpdated: '1 минуту назад',
         digitalTwinId: null,
@@ -44,6 +48,7 @@ export const equipmentList: Equipment[] = [
         model: 'GA 15',
         location: 'Компрессорная',
         status: 'warning',
+        attributes: [],
         registeredAt: '2026-11-25',
         lastUpdated: '30 секунд назад',
         digitalTwinId: 'DT-001',
@@ -56,6 +61,7 @@ export const equipmentList: Equipment[] = [
         model: 'ВКМ 200',
         location: 'Цех №3',
         status: 'offline',
+        attributes: [],
         registeredAt: '2026-11-20',
         lastUpdated: '15 минут назад',
         digitalTwinId: null,

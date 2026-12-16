@@ -1,4 +1,6 @@
 
+import type { EquipmentAttribute } from './attributes'
+
 export type EquipmentStatus =
     | 'operational'
     | 'warning'
@@ -20,6 +22,7 @@ export interface Equipment {
     model: string
     location: string
     status: EquipmentStatus
+    attributes: EquipmentAttribute[]
     registeredAt: string
     lastUpdated: string
     digitalTwinId: string | null

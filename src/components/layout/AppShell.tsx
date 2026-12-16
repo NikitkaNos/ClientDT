@@ -4,13 +4,15 @@ import { Outlet } from 'react-router-dom'
 
 import { Header } from './Header'
 import { Sidebar } from './Sidebar'
-import { equipmentList as initialEquipmentList } from '../../data/dashboard'
-import type { Equipment } from '../../types/equipment'
 
+import { equipmentList as initialEquipmentList } from '../../data/dashboard'
+
+import type { Equipment } from '../../types/equipment'
 import type { AppShellContext } from '../../types/app'
 
 export function AppShell() {
     const [searchTerm, setSearchTerm] = useState('')
+
     const [equipmentList, setEquipmentList] =
         useState<Equipment[]>(initialEquipmentList)
 
@@ -21,10 +23,16 @@ export function AppShell() {
         >,
     ) {
         setEquipmentList((currentEquipment) => {
-            const highestId = currentEquipment.reduce((maxId, equipment) => {
-                const numericId = Number(equipment.id.replace('EQ-', ''))
-                return Math.max(maxId, numericId || 0)
-            }, 0)
+            const highestId = currentEquipment.reduce(
+                (maxId, equipment) => {
+                    const numericId = Number(
+                        equipment.id.replace('EQ-', ''),
+                    )
+
+                    return Math.max(maxId, numericId || 0)
+                },
+                0,
+            )
 
             const nextId = `EQ-${String(highestId + 1).padStart(3, '0')}`
 

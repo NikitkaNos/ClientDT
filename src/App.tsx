@@ -9,9 +9,10 @@ import {
 import { AppShell } from './components/layout/AppShell'
 import { DashboardPage } from './pages/DashboardPage'
 import { EquipmentPage } from './pages/EquipmentPage'
-import { EquipmentDetailsPage } from './pages/EquipmentDetailsPage'
+
 import { PlaceholderPage } from './pages/PlaceholderPage'
 
+import { EquipmentDetailsPage } from './pages/EquipmentDetailsPage'
 import './App.css'
 
 function App() {

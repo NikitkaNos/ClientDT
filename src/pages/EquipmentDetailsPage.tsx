@@ -1,4 +1,5 @@
 
+import { useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import {
     Activity,
@@ -7,6 +8,8 @@ import {
     CalendarDays,
     Factory,
     MapPin,
+    Plus,
+    Trash2,
     Wrench,
 } from 'lucide-react'
 
@@ -14,12 +17,17 @@ import {
     equipmentStatusLabels,
     equipmentTypeLabels,
 } from '../constants/equipment'
-
 import { equipmentAttributeDefinitions } from '../constants/equipmentAttributes'
+import { ComponentForm } from '../components/equipment/ComponentForm'
 
 import type { AppShellContext } from '../types/app'
 import type { Equipment } from '../types/equipment'
-import type { AttributeDefinition, AttributeGroup, AttributeValue } from '../types/attributes'
+import type { EquipmentComponent } from '../types/components'
+import type {
+    AttributeDefinition,
+    AttributeGroup,
+    AttributeValue,
+} from '../types/attributes'
 
 const attributeGroupLabels: Record<AttributeGroup, string> = {
     nameplate: 'Паспортные характеристики',
@@ -62,11 +70,16 @@ function formatDate(value: string): string {
 
 function EquipmentDetailsPage() {
     const { id } = useParams<{ id: string }>()
-    const { equipmentList } = useOutletContext<AppShellContext>()
 
-    const equipment = equipmentList.find(
-        (item) => item.id === id,
-    )
+    const {
+        equipmentList,
+        addComponent,
+        removeComponent,
+    } = useOutletContext<AppShellContext>()
+
+    const [isComponentFormOpen, setIsComponentFormOpen] = useState(false)
+
+    const equipment = equipmentList.find((item) => item.id === id)
 
     if (!equipment) {
         return (
@@ -87,6 +100,24 @@ function EquipmentDetailsPage() {
         )
     }
 
+    const equipmentId = equipment.id
+
+    function handleRemoveComponent(component: EquipmentComponent) {
+        const confirmed = window.confirm(
+            `Снять компонент «${component.name}»?`,
+        )
+
+        if (!confirmed) {
+            return
+        }
+
+        removeComponent(
+            equipmentId,
+            component.id,
+            new Date().toISOString().slice(0, 10),
+        )
+    }
+
     return (
         <div className="dashboard equipment-details-page">
             <Link to="/equipment" className="details-back-link">
@@ -98,35 +129,66 @@ function EquipmentDetailsPage() {
 
             <EquipmentAttributes equipment={equipment} />
 
-            <div className="details-future-grid">
-                <section className="panel details-section">
+            <section className="panel details-section">
+                <div className="components-heading">
                     <div className="details-section-heading">
                         <Wrench size={19} />
-                        <h2>Компоненты и обслуживание</h2>
+                        <div>
+                            <h2>Компоненты оборудования</h2>
+                            <p>
+                                Установленные узлы и история их эксплуатации
+                            </p>
+                        </div>
                     </div>
 
-                    <p className="details-empty">
-                        Компоненты и история обслуживания пока не зарегистрированы.
-                    </p>
-                </section>
+                    <button
+                        type="button"
+                        className="primary-button"
+                        onClick={() => setIsComponentFormOpen((value) => !value)}
+                    >
+                        <Plus size={17} />
+                        Добавить компонент
+                    </button>
+                </div>
 
-                <section className="panel details-section">
-                    <div className="details-section-heading">
-                        <Box size={19} />
+                {isComponentFormOpen && (
+                    <div className="component-form-panel">
+                        <h3>Новый компонент</h3>
+
+                        <ComponentForm
+                            onCancel={() => setIsComponentFormOpen(false)}
+                            onSubmit={(component) => {
+                                addComponent(equipment.id, component)
+                                setIsComponentFormOpen(false)
+                            }}
+                        />
+                    </div>
+                )}
+
+                <ComponentList
+                    components={equipment.components}
+                    onRemove={handleRemoveComponent}
+                />
+            </section>
+
+            <section className="panel details-section">
+                <div className="details-section-heading">
+                    <Box size={19} />
+                    <div>
                         <h2>Цифровой двойник</h2>
                     </div>
+                </div>
 
-                    {equipment.digitalTwinId ? (
-                        <p className="details-empty">
-                            Цифровой двойник: {equipment.digitalTwinId}
-                        </p>
-                    ) : (
-                        <p className="details-empty">
-                            Цифровой двойник ещё не создан.
-                        </p>
-                    )}
-                </section>
-            </div>
+                {equipment.digitalTwinId ? (
+                    <p className="details-empty">
+                        Цифровой двойник: {equipment.digitalTwinId}
+                    </p>
+                ) : (
+                    <p className="details-empty">
+                        Цифровой двойник ещё не создан.
+                    </p>
+                )}
+            </section>
         </div>
     )
 }
@@ -194,6 +256,7 @@ function EquipmentAttributes({
     equipment: Equipment
 }) {
     const definitions = equipmentAttributeDefinitions[equipment.type]
+
     const values = new Map(
         equipment.attributes.map((attribute) => [
             attribute.key,
@@ -257,7 +320,10 @@ function EquipmentAttributes({
                                             >
                                                 <span>{definition.label}</span>
                                                 <strong>
-                                                    {formatAttributeValue(definition, value)}
+                                                    {formatAttributeValue(
+                                                        definition,
+                                                        value,
+                                                    )}
                                                 </strong>
                                             </div>
                                         )
@@ -269,6 +335,113 @@ function EquipmentAttributes({
                 </div>
             )}
         </section>
+    )
+}
+
+function ComponentList({
+    components,
+    onRemove,
+}: {
+    components: EquipmentComponent[]
+    onRemove: (component: EquipmentComponent) => void
+}) {
+    if (components.length === 0) {
+        return (
+            <p className="details-empty">
+                Компоненты пока не зарегистрированы. Добавьте первый компонент,
+                чтобы начать вести историю узлов оборудования.
+            </p>
+        )
+    }
+
+    return (
+        <div className="components-list">
+            {components.map((component) => {
+                const activeInstallation =
+                    component.installationHistory.find(
+                        (installation) => installation.removedAt === null,
+                    )
+
+                return (
+                    <article className="component-card" key={component.id}>
+                        <div className="component-card-main">
+                            <div className="component-card-icon">
+                                <Wrench size={19} />
+                            </div>
+
+                            <div className="component-card-info">
+                                <div className="component-card-title">
+                                    <h3>{component.name}</h3>
+                                    <span
+                                        className={`component-status ${activeInstallation
+                                            ? 'installed'
+                                            : 'removed'
+                                            }`}
+                                    >
+                                        {activeInstallation
+                                            ? 'Установлен'
+                                            : 'Снят'}
+                                    </span>
+                                </div>
+
+                                <p>
+                                    {component.type}
+                                    {component.manufacturer
+                                        ? ` · ${component.manufacturer}`
+                                        : ''}
+                                    {component.model
+                                        ? ` · ${component.model}`
+                                        : ''}
+                                </p>
+
+                                {component.serialNumber && (
+                                    <span className="component-serial">
+                                        Серийный номер: {component.serialNumber}
+                                    </span>
+                                )}
+                            </div>
+
+                            {activeInstallation && (
+                                <button
+                                    type="button"
+                                    className="component-remove-button"
+                                    onClick={() => onRemove(component)}
+                                    title="Снять компонент"
+                                >
+                                    <Trash2 size={16} />
+                                    Снять
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="component-history">
+                            <h4>История установки</h4>
+
+                            {component.installationHistory.map(
+                                (installation) => (
+                                    <div
+                                        className="component-history-row"
+                                        key={installation.id}
+                                    >
+                                        <span>
+                                            {formatDate(installation.installedAt)}
+                                            {' — '}
+                                            {installation.removedAt
+                                                ? formatDate(installation.removedAt)
+                                                : 'По настоящее время'}
+                                        </span>
+
+                                        {installation.notes && (
+                                            <span>{installation.notes}</span>
+                                        )}
+                                    </div>
+                                ),
+                            )}
+                        </div>
+                    </article>
+                )
+            })}
+        </div>
     )
 }
 

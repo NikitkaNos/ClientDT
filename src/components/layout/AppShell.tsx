@@ -9,6 +9,16 @@ import { equipmentList as initialEquipmentList } from '../../data/dashboard'
 
 import type { Equipment } from '../../types/equipment'
 import type { AppShellContext } from '../../types/app'
+import type { NewEquipmentComponent } from '../../types/components'
+
+function getNextId(ids: string[], prefix: string): string {
+    const highestId = ids.reduce((maxId, id) => {
+        const numericId = Number(id.replace(`${prefix}-`, ''))
+        return Math.max(maxId, numericId || 0)
+    }, 0)
+
+    return `${prefix}-${String(highestId + 1).padStart(3, '0')}`
+}
 
 export function AppShell() {
     const [searchTerm, setSearchTerm] = useState('')
@@ -19,26 +29,23 @@ export function AppShell() {
     function addEquipment(
         newEquipment: Omit<
             Equipment,
-            'id' | 'registeredAt' | 'lastUpdated' | 'digitalTwinId'
+            | 'id'
+            | 'registeredAt'
+            | 'lastUpdated'
+            | 'digitalTwinId'
+            | 'components'
         >,
     ) {
         setEquipmentList((currentEquipment) => {
-            const highestId = currentEquipment.reduce(
-                (maxId, equipment) => {
-                    const numericId = Number(
-                        equipment.id.replace('EQ-', ''),
-                    )
-
-                    return Math.max(maxId, numericId || 0)
-                },
-                0,
+            const nextId = getNextId(
+                currentEquipment.map((item) => item.id),
+                'EQ',
             )
-
-            const nextId = `EQ-${String(highestId + 1).padStart(3, '0')}`
 
             const registeredEquipment: Equipment = {
                 ...newEquipment,
                 id: nextId,
+                components: [],
                 registeredAt: new Date().toISOString().slice(0, 10),
                 lastUpdated: 'Только что',
                 digitalTwinId: null,
@@ -47,6 +54,101 @@ export function AppShell() {
             return [...currentEquipment, registeredEquipment]
         })
     }
+
+    function addComponent(
+        equipmentId: string,
+        component: NewEquipmentComponent,
+    ) {
+        setEquipmentList((currentEquipment) => {
+            const allComponents = currentEquipment.flatMap(
+                (equipment) => equipment.components,
+            )
+
+            const allInstallations = allComponents.flatMap(
+                (item) => item.installationHistory,
+            )
+
+            const componentId = getNextId(
+                allComponents.map((item) => item.id),
+                'CMP',
+            )
+
+            const installationId = getNextId(
+                allInstallations.map((item) => item.id),
+                'INS',
+            )
+
+            const newComponent = {
+                id: componentId,
+                name: component.name,
+                type: component.type,
+                manufacturer: component.manufacturer,
+                model: component.model,
+                serialNumber: component.serialNumber,
+                installationHistory: [
+                    {
+                        id: installationId,
+                        installedAt: component.installedAt,
+                        removedAt: null,
+                        notes: component.notes,
+                    },
+                ],
+            }
+
+            return currentEquipment.map((equipment) =>
+                equipment.id === equipmentId
+                    ? {
+                        ...equipment,
+                        components: [
+                            ...equipment.components,
+                            newComponent,
+                        ],
+                        lastUpdated: 'Только что',
+                    }
+                    : equipment,
+            )
+        })
+    }
+
+
+    function removeComponent(
+        equipmentId: string,
+        componentId: string,
+        removedAt: string,
+    ) {
+        setEquipmentList((currentEquipment) =>
+            currentEquipment.map((equipment) => {
+                if (equipment.id !== equipmentId) {
+                    return equipment
+                }
+
+                return {
+                    ...equipment,
+                    components: equipment.components.map((component) => {
+                        if (component.id !== componentId) {
+                            return component
+                        }
+
+                        return {
+                            ...component,
+                            installationHistory:
+                                component.installationHistory.map(
+                                    (installation) =>
+                                        installation.removedAt === null
+                                            ? {
+                                                ...installation,
+                                                removedAt,
+                                            }
+                                            : installation,
+                                ),
+                        }
+                    }),
+                    lastUpdated: 'Только что',
+                }
+            }),
+        )
+    }
+
 
     return (
         <div className="app-shell">
@@ -64,10 +166,13 @@ export function AppShell() {
                             searchTerm,
                             equipmentList,
                             addEquipment,
+                            addComponent,
+                            removeComponent,
                         } satisfies AppShellContext}
                     />
                 </main>
             </div>
         </div>
     )
+
 }

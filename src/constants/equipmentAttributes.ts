@@ -1,0 +1,200 @@
+
+import type { EquipmentType } from '../types/equipment'
+import type { AttributeDefinition } from '../types/attributes'
+
+export const equipmentAttributeDefinitions: Record<
+    EquipmentType,
+    AttributeDefinition[]
+> = {
+    electric_motor: [
+        {
+            key: 'rated_power',
+            label: 'Номинальная мощность',
+            dataType: 'number',
+            unit: 'kW',
+            min: 0.01,
+            group: 'nameplate',
+            required: true,
+        },
+        {
+            key: 'rated_voltage',
+            label: 'Номинальное напряжение',
+            dataType: 'number',
+            unit: 'V',
+            min: 1,
+            group: 'nameplate',
+            required: true,
+        },
+        {
+            key: 'rated_frequency',
+            label: 'Номинальная частота',
+            dataType: 'number',
+            unit: 'Hz',
+            min: 1,
+            group: 'nameplate',
+            required: true,
+        },
+        {
+            key: 'rated_speed',
+            label: 'Номинальная частота вращения',
+            dataType: 'number',
+            unit: 'rpm',
+            min: 1,
+            group: 'performance',
+            required: true,
+        },
+        {
+            key: 'phases',
+            label: 'Количество фаз',
+            dataType: 'enum',
+            group: 'construction',
+            required: true,
+            options: [
+                { value: '1', label: 'Однофазный' },
+                { value: '3', label: 'Трёхфазный' },
+            ],
+        },
+    ],
+
+    pump: [
+        {
+            key: 'flow_rate',
+            label: 'Производительность',
+            dataType: 'number',
+            unit: 'm³/h',
+            min: 0,
+            group: 'performance',
+            required: true,
+        },
+        {
+            key: 'head',
+            label: 'Напор',
+            dataType: 'number',
+            unit: 'm',
+            min: 0,
+            group: 'performance',
+            required: true,
+        },
+        {
+            key: 'inlet_diameter',
+            label: 'Диаметр входного патрубка',
+            dataType: 'number',
+            unit: 'mm',
+            min: 0,
+            group: 'construction',
+            required: false,
+        },
+        {
+            key: 'outlet_diameter',
+            label: 'Диаметр выходного патрубка',
+            dataType: 'number',
+            unit: 'mm',
+            min: 0,
+            group: 'construction',
+            required: false,
+        },
+        {
+            key: 'pump_type',
+            label: 'Тип насоса',
+            dataType: 'enum',
+            group: 'construction',
+            required: true,
+            options: [
+                { value: 'centrifugal', label: 'Центробежный' },
+                { value: 'positive_displacement', label: 'Объёмный' },
+                { value: 'submersible', label: 'Погружной' },
+            ],
+        },
+    ],
+
+    fan: [
+        {
+            key: 'airflow_rate',
+            label: 'Производительность по воздуху',
+            dataType: 'number',
+            unit: 'm³/h',
+            min: 0,
+            group: 'performance',
+            required: true,
+        },
+        {
+            key: 'static_pressure',
+            label: 'Статическое давление',
+            dataType: 'number',
+            unit: 'Pa',
+            min: 0,
+            group: 'performance',
+            required: true,
+        },
+        {
+            key: 'rated_speed',
+            label: 'Номинальная частота вращения',
+            dataType: 'number',
+            unit: 'rpm',
+            min: 1,
+            group: 'nameplate',
+            required: false,
+        },
+    ],
+
+    compressor: [
+        {
+            key: 'capacity',
+            label: 'Производительность',
+            dataType: 'number',
+            unit: 'm³/min',
+            min: 0,
+            group: 'performance',
+            required: true,
+        },
+        {
+            key: 'working_pressure',
+            label: 'Рабочее давление',
+            dataType: 'number',
+            unit: 'bar',
+            min: 0,
+            group: 'performance',
+            required: true,
+        },
+        {
+            key: 'rated_power',
+            label: 'Номинальная мощность',
+            dataType: 'number',
+            unit: 'kW',
+            min: 0.01,
+            group: 'nameplate',
+            required: false,
+        },
+    ],
+
+    gearbox: [
+        {
+            key: 'gear_ratio',
+            label: 'Передаточное отношение',
+            dataType: 'number',
+            min: 0.001,
+            group: 'construction',
+            required: true,
+        },
+        {
+            key: 'rated_torque',
+            label: 'Номинальный крутящий момент',
+            dataType: 'number',
+            unit: 'Nm',
+            min: 0,
+            group: 'performance',
+            required: false,
+        },
+        {
+            key: 'input_speed',
+            label: 'Входная частота вращения',
+            dataType: 'number',
+            unit: 'rpm',
+            min: 0,
+            group: 'performance',
+            required: false,
+        },
+    ],
+
+    other: [],
+}

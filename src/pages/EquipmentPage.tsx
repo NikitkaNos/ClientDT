@@ -10,7 +10,7 @@ import {
     Box,
     Plus,
 } from 'lucide-react'
-
+import { Link } from 'react-router-dom'
 import {
     equipmentStatusLabels,
     equipmentTypeLabels,
@@ -227,7 +227,12 @@ export function EquipmentPage() {
                                                 <Factory size={17} />
                                             </span>
                                             <div>
-                                                <strong>{equipment.name}</strong>
+                                                <Link
+                                                    to={`/equipment/${equipment.id}`}
+                                                    className="equipment-details-link"
+                                                >
+                                                    {equipment.name}
+                                                </Link>
                                                 <span>{equipment.id}</span>
                                             </div>
                                         </div>

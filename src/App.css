@@ -967,3 +967,247 @@
     width: 100%;
   }
 }
+
+/* Equipment details */
+
+.equipment-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.equipment-details-link {
+  color: #e7edf7;
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.equipment-details-link:hover {
+  color: #60a5fa;
+}
+
+.details-back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  color: #8ea3c2;
+  font-size: 12px;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.details-back-link:hover {
+  color: #60a5fa;
+}
+
+.details-overview {
+  padding: 25px;
+}
+
+.details-title-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #293d5c;
+}
+
+.details-title-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  color: #60a5fa;
+  background: #1b3555;
+  border-radius: 12px;
+}
+
+.details-title-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.details-title-content h1 {
+  margin: 7px 0 5px;
+  color: #f1f5fb;
+  font-size: 23px;
+}
+
+.details-title-content p {
+  margin: 0;
+  color: #8296b5;
+  font-size: 12px;
+}
+
+.details-info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  padding-top: 24px;
+}
+
+.details-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.details-info-item span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8296b5;
+  font-size: 11px;
+}
+
+.details-info-item strong {
+  overflow-wrap: anywhere;
+  color: #e7edf7;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.details-section {
+  padding: 23px;
+}
+
+.details-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  color: #60a5fa;
+}
+
+.details-section-heading h2 {
+  margin: 0;
+  color: #e7edf7;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.details-section-heading p {
+  margin: 6px 0 0;
+  color: #7185a3;
+  font-size: 11px;
+}
+
+.details-attributes {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.details-attribute-group h3 {
+  margin: 0 0 13px;
+  color: #8ea3c2;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.details-attribute-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.details-attribute-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px;
+  background: #142238;
+  border: 1px solid #293d5c;
+  border-radius: 8px;
+}
+
+.details-attribute-item span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.details-attribute-item strong {
+  color: #e7edf7;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.details-empty {
+  margin: 0;
+  padding: 16px;
+  color: #8296b5;
+  background: #142238;
+  border: 1px dashed #334155;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.details-future-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.details-not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 45px 20px;
+  color: #60a5fa;
+  text-align: center;
+}
+
+.details-not-found h1 {
+  margin: 0;
+  color: #e7edf7;
+  font-size: 20px;
+}
+
+.details-not-found p {
+  margin: 0 0 8px;
+  color: #8296b5;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .details-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .details-title-row {
+    flex-wrap: wrap;
+  }
+
+  .details-title-row .status-badge {
+    margin-left: 70px;
+  }
+
+  .details-attribute-grid,
+  .details-future-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .details-attribute-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .details-attribute-item strong {
+    text-align: left;
+  }
+}

@@ -12,6 +12,7 @@ import {
     Trash2,
     Wrench,
 } from 'lucide-react'
+import { EquipmentForm } from '../components/equipment/EquipmentForm'
 
 import {
     equipmentStatusLabels,
@@ -28,6 +29,16 @@ import type {
     AttributeGroup,
     AttributeValue,
 } from '../types/attributes'
+type EquipmentFormData = Pick<
+    Equipment,
+    | 'name'
+    | 'type'
+    | 'manufacturer'
+    | 'model'
+    | 'location'
+    | 'status'
+    | 'attributes'
+>
 
 const attributeGroupLabels: Record<AttributeGroup, string> = {
     nameplate: 'Паспортные характеристики',
@@ -73,12 +84,14 @@ function EquipmentDetailsPage() {
 
     const {
         equipmentList,
+        updateEquipment,
         addComponent,
         removeComponent,
     } = useOutletContext<AppShellContext>()
 
     const [isComponentFormOpen, setIsComponentFormOpen] = useState(false)
 
+    const [isEditFormOpen, setIsEditFormOpen] = useState(false)
     const equipment = equipmentList.find((item) => item.id === id)
 
     if (!equipment) {
@@ -98,6 +111,18 @@ function EquipmentDetailsPage() {
                 </div>
             </div>
         )
+    }
+    const handleEditSubmit = (data: EquipmentFormData) => {
+        updateEquipment(equipment.id, {
+            name: data.name,
+            manufacturer: data.manufacturer,
+            model: data.model,
+            location: data.location,
+            status: data.status,
+            attributes: data.attributes,
+        })
+
+        setIsEditFormOpen(false)
     }
 
     const equipmentId = equipment.id
@@ -120,12 +145,34 @@ function EquipmentDetailsPage() {
 
     return (
         <div className="dashboard equipment-details-page">
+            {isEditFormOpen && (
+                <section className="panel details-edit-panel">
+                    <h2>Редактирование оборудования</h2>
+
+                    <EquipmentForm
+                        initialData={{
+                            name: equipment.name,
+                            type: equipment.type,
+                            manufacturer: equipment.manufacturer,
+                            model: equipment.model,
+                            location: equipment.location,
+                            status: equipment.status,
+                            attributes: equipment.attributes,
+                        }}
+                        onSubmit={handleEditSubmit}
+                        onCancel={() => setIsEditFormOpen(false)}
+                    />
+                </section>
+            )}
             <Link to="/equipment" className="details-back-link">
                 <ArrowLeft size={17} />
                 Вернуться к оборудованию
             </Link>
 
-            <EquipmentOverview equipment={equipment} />
+            <EquipmentOverview
+                equipment={equipment}
+                onEdit={() => setIsEditFormOpen(true)}
+            />
 
             <EquipmentAttributes equipment={equipment} />
 
@@ -195,8 +242,10 @@ function EquipmentDetailsPage() {
 
 function EquipmentOverview({
     equipment,
+    onEdit,
 }: {
     equipment: Equipment
+    onEdit: () => void
 }) {
     return (
         <section className="panel details-overview">
@@ -213,10 +262,20 @@ function EquipmentOverview({
                     </p>
                 </div>
 
-                <span className={`status-badge ${equipment.status}`}>
-                    <span className="status-dot" />
-                    {equipmentStatusLabels[equipment.status]}
-                </span>
+                <div className="details-actions">
+                    <span className={`status-badge ${equipment.status}`}>
+                        <span className="status-dot" />
+                        {equipmentStatusLabels[equipment.status]}
+                    </span>
+
+                    <button
+                        type="button"
+                        className="details-edit-button"
+                        onClick={onEdit}
+                    >
+                        Редактировать
+                    </button>
+                </div>
             </div>
 
             <div className="details-info-grid">

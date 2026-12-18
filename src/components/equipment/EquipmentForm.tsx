@@ -31,10 +31,13 @@ export type EquipmentFormData = {
     attributes: EquipmentAttribute[]
 }
 
+
 interface EquipmentFormProps {
     onSubmit: (data: EquipmentFormData) => void
     onCancel: () => void
+    initialData?: EquipmentFormData
 }
+
 
 type AttributeErrors = Record<string, string>
 
@@ -47,19 +50,33 @@ const attributeGroupLabels = {
 export function EquipmentForm({
     onSubmit,
     onCancel,
+    initialData,
 }: EquipmentFormProps) {
-    const [formData, setFormData] = useState({
-        name: '',
-        type: 'electric_motor' as EquipmentType,
-        manufacturer: '',
-        model: '',
-        location: '',
-        status: 'operational' as EquipmentStatus,
-    })
+
+    const [formData, setFormData] = useState(() => ({
+        name: initialData?.name ?? '',
+        type: initialData?.type ?? ('electric_motor' as EquipmentType),
+        manufacturer: initialData?.manufacturer ?? '',
+        model: initialData?.model ?? '',
+        location: initialData?.location ?? '',
+        status: initialData?.status ?? ('operational' as EquipmentStatus),
+    }))
 
     const [attributeValues, setAttributeValues] = useState<
         Record<string, AttributeValue>
-    >({})
+    >(() => {
+        if (!initialData) {
+            return {}
+        }
+
+        return Object.fromEntries(
+            initialData.attributes.map((attribute) => [
+                attribute.key,
+                attribute.value,
+            ]),
+        )
+    })
+
 
     const [errors, setErrors] = useState<
         Partial<Record<keyof typeof formData, string>>
@@ -433,6 +450,7 @@ export function EquipmentForm({
 
                         <select
                             value={formData.type}
+                            disabled={Boolean(initialData)}
                             onChange={(event) =>
                                 updateField(
                                     'type',
@@ -553,7 +571,7 @@ export function EquipmentForm({
                     type="submit"
                     className="primary-button"
                 >
-                    Зарегистрировать
+                    {initialData ? 'Сохранить изменения' : 'Зарегистрировать'}
                 </button>
             </div>
         </form>

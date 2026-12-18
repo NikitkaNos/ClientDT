@@ -8,7 +8,10 @@ import { Sidebar } from './Sidebar'
 import { equipmentList as initialEquipmentList } from '../../data/dashboard'
 
 import type { Equipment } from '../../types/equipment'
-import type { AppShellContext } from '../../types/app'
+import type {
+    AppShellContext,
+    UpdateEquipmentData,
+} from '../../types/app'
 import type { NewEquipmentComponent } from '../../types/components'
 
 function getNextId(ids: string[], prefix: string): string {
@@ -53,6 +56,23 @@ export function AppShell() {
 
             return [...currentEquipment, registeredEquipment]
         })
+    }
+
+    function updateEquipment(
+        equipmentId: string,
+        changes: UpdateEquipmentData,
+    ) {
+        setEquipmentList((currentEquipment) =>
+            currentEquipment.map((equipment) =>
+                equipment.id === equipmentId
+                    ? {
+                        ...equipment,
+                        ...changes,
+                        lastUpdated: 'Только что',
+                    }
+                    : equipment,
+            ),
+        )
     }
 
     function addComponent(
@@ -110,7 +130,6 @@ export function AppShell() {
         })
     }
 
-
     function removeComponent(
         equipmentId: string,
         componentId: string,
@@ -149,7 +168,6 @@ export function AppShell() {
         )
     }
 
-
     return (
         <div className="app-shell">
             <Sidebar />
@@ -166,6 +184,7 @@ export function AppShell() {
                             searchTerm,
                             equipmentList,
                             addEquipment,
+                            updateEquipment,
                             addComponent,
                             removeComponent,
                         } satisfies AppShellContext}
@@ -174,5 +193,4 @@ export function AppShell() {
             </div>
         </div>
     )
-
 }

@@ -1461,3 +1461,29 @@
     margin-left: 0;
   }
 }
+
+.details-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.details-edit-button {
+  padding: 9px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface-color);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.details-edit-button:hover {
+  background: var(--surface-hover);
+}
+
+.details-edit-panel {
+  margin-bottom: 20px;
+  padding: 24px;
+}
